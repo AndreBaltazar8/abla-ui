@@ -1,0 +1,22 @@
+import "abla/test"
+import "./numeric_tags.ab"
+
+fun main: int {
+    val dash: string = $numbers <N value=-/>
+    val twice: string = $numbers <N value=--1/>
+    val middle: string = $numbers <N value=1-2/>
+    val date: string = $numbers <N value=2026-12-25/>
+    val plus: string = $numbers <N value=+1/>
+    val max: int = $numbers <N value=9223372036854775807/>
+    val min: int = $numbers <N value=-9223372036854775808/>
+    val leading: int = $numbers <N value=-0001/>
+    expectEqual(dash, "-", "dash")
+    expectEqual(twice, "--1", "two signs")
+    expectEqual(middle, "1-2", "internal dash")
+    expectEqual(date, "2026-12-25", "date")
+    expectEqual(plus, "+1", "plus")
+    expectEqual(max, 9223372036854775807, "maximum")
+    expectEqual(min, -9223372036854775807 - 1, "minimum")
+    expectEqual(leading, -1, "leading zeros")
+    testsPassed()
+}

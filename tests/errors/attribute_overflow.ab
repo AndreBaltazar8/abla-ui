@@ -1,0 +1,3 @@
+// expect: number for attribute count is too large
+import "../numeric_tags.ab"
+fun main: int = $numbers <N count=18446744073709551617/>

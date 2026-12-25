@@ -1,0 +1,6 @@
+// expect: local.initializer:quantity
+import "../numeric_tags.ab"
+fun main: int {
+    val quantity: int = $numbers <N count=1-2/>
+    quantity
+}

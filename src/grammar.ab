@@ -1,5 +1,6 @@
 import "abla/compiler/parser"
 import "abla/bytes"
+import "abla/integer"
 import "abla/text"
 
 // The tag grammar `$ui` (src/dsl.ab) and abla-one's `$one` share: XML-like elements with
@@ -7,8 +8,7 @@ import "abla/text"
 // {expressions} as children, and <If cond>…</If> <Else>…</Else> and <For each as>…</For>.
 // What an element compiles to is the language's (`TagLanguage`): its runtime helpers' prefix,
 // which tags hold text, and the function that builds every other element from its parsed
-// attributes, content and children. This file builds with ablac 0.2.48 (nothing here makes a
-// named argument); a language that does (abla-ui's custom tags) needs what its own table needs.
+// attributes, content and children.
 
 /** An element's attributes in source order. `kinds`: string, int, bool, expr, action. `texts`
  *  keeps a literal's text, so a value can be rebuilt as a string expression. */
@@ -124,15 +124,15 @@ compile fun tagName(cursor: ParserCursor): string {
     name
 }
 
-compile fun tagInt(text: string): int {
-    var negative = text.size > 0 && text[0] == 45
-    var n = 0
-    var i = if (negative) 1 else 0
-    while (i < text.size) {
-        n = n * 10 + text[i] - 48
-        i = i + 1
-    }
-    if (negative) -n else n
+// Keep malformed numbers as text. Only a decimal literal can overflow.
+compile fun tagInt(cursor: ParserCursor, name: string, text: string): int? {
+    val negative = text.size > 0 && text[0] == 45
+    val start = if (negative) 1 else 0
+    if (start == text.size) return null
+    for (i in start until text.size) if (text[i] < 48 || text[i] > 57) return null
+    val value = if (negative) text.parseInt() else text.parseDigits()
+    if (value == null) parserFail(cursor, "number for attribute $name is too large")
+    value
 }
 
 /** Reads attributes up to `>` (false) or `/>` (true: self-closing). */
@@ -174,12 +174,11 @@ compile fun tagAttributes(lang: TagLanguage, cursor: ParserCursor, var a: TagAtt
             a.values.append(value)
         } else {
             val text = parserRawTakeUntil(cursor, " \t\r\n/>")
-            var numeric = lang.numbers && text.size > 0
-            if (numeric) for (b in text) if (!((b >= 48 && b <= 57) || b == 45)) numeric = false
+            val number = if (lang.numbers) tagInt(cursor, name, text) else null
             a.names.append(name)
-            a.kinds.append(if (numeric) "int" else "string")
+            a.kinds.append(if (number != null) "int" else "string")
             a.texts.append(text)
-            a.values.append(if (numeric) syntaxInteger(tagInt(text)) else syntaxString(text))
+            a.values.append(if (number != null) syntaxInteger(number) else syntaxString(text))
         }
     }
     true

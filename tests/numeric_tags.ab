@@ -1,0 +1,12 @@
+// Exercise the shared grammar with integer attributes enabled, as in $one.
+import "abla/compiler/parser"
+import "../src/grammar.ab"
+
+compile fun noText(tag: string): bool = false
+
+compile fun literal(lang: TagLanguage, cursor: ParserCursor, tag: string, var a: TagAttributes,
+    content: SyntaxExpression, children: array<SyntaxExpression>): SyntaxExpression = a.values[0]
+
+compile val numbers = TagLanguage("numbers", true, true, [], noText, literal)
+compile fun parseNumberTag(cursor: ParserCursor): SyntaxExpression = tagElement(numbers, cursor)
+#compilerRegisterSubparser("numbers", parseNumberTag)

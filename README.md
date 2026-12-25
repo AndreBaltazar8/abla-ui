@@ -243,12 +243,13 @@ All of them must pass. Work in progress goes on a branch (in a worktree) until t
 ## One grammar
 
 `src/grammar.ab` is the tag grammar: elements, attributes, handlers, text content, children,
-`<If>` / `<Else>` / `<For>`. It builds with ablac 0.2.48. A language is an element table
-(`TagLanguage`): its runtime helpers' prefix, whether bare numbers are ints, whether an
-attribute may repeat, its state prefixes, its textual tags, and the function that builds each
-element. `src/dsl.ab` is abla-ui's (`$ui`; its custom tags take named arguments, so it needs
-0.2.53); abla-one's `$one` is the other, positional, on 0.2.48, and its generated trees are
-held byte for byte to what its own parser produced (abla-one's `tests/dsl_trees.sh`).
+`<If>` / `<Else>` / `<For>`. A language is an element table (`TagLanguage`) with its
+runtime helpers' prefix, attribute rules, state prefixes, textual tags and element builder.
+
+`$ui` keeps bare values as text. With numeric attributes enabled (as in `$one`),
+only ASCII digits with an optional leading minus become an integer. Leading zeros are
+allowed. An out-of-range integer is a compile error. Quote it to keep it as text.
+Values such as `-`, `--1`, `1-2` and `2026-12-25` keep their spelling as strings.
 
 ## License
 
