@@ -9,7 +9,7 @@ root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 ablac=${ABLAC:-$(command -v ablac || echo "$HOME/.abla/bin/ablac")}
 cd "$root"
 version=$("$ablac" --version | awk '{print $2}')
-minimum=0.2.97
+minimum=0.2.96
 oldest=$(printf '%s\n%s\n' "$version" "$minimum" | sort -V | sed -n '1p')
 if [[ $oldest != "$minimum" ]]; then
     echo "abla-ui needs ablac $minimum or newer (found ${version:-unknown})" >&2
