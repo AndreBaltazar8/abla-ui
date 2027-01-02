@@ -9,7 +9,11 @@ permissions:
 
 jobs:
   test:
-    name: Pinned Abla release
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: ['0.2.96', '0.2.117']
+    name: Abla ${{ matrix.compiler }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -18,6 +22,6 @@ jobs:
           persist-credentials: false
       - uses: AndreBaltazar8/setup-abla@79a25cd8ad8ed3079678fefff33dbce6959b9734
         with:
-          version: '0.2.97'
+          version: ${{ matrix.compiler }}
       - name: Run UI contracts and compiler rejection tests
         run: scripts/test.sh
