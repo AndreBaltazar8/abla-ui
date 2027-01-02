@@ -1,6 +1,7 @@
 // Self-checks for the retained tree, its reconciliation, the paint walk, input and the kit.
 // Exits 0 when every check passes.
 
+import "abla/array"
 import "abla/io"
 import "abla/float"
 import "abla/float/text"
@@ -138,7 +139,7 @@ val modelItems: array<string> = []
 
 fun setItems(names: array<string>): void {
     modelItems.clear()
-    for (n in names) modelItems.append(n)
+    modelItems.appendAll(names)
     model.itemsRev = model.itemsRev + 1
     return
 }
@@ -742,8 +743,7 @@ fun adversarial(): void {
     val unusedButton = t4.mount(comp("advbutton", makeAdvButton))
     clearRec(r)
     frame(t4, e4, r)
-    var sawOld = false
-    for (c in r.boxRgb) if (c == 0x21262d) sawOld = true
+    var sawOld = r.boxRgb.contains(0x21262d)
     check(sawOld, "the button is drawn in the theme's fill")
     val other = themeDefault()
     other.button = style().row().height(34.0).fill(0xaa0000, 1.0)

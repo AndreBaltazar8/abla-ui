@@ -21,6 +21,7 @@
 // Reconciliation records what changed per node (`changes`: added, removed, moved,
 // properties), for renderers that keep their own retained objects.
 
+import "abla/array"
 import "abla/float"
 import "abla/math"
 import "./flex.ab"
@@ -625,7 +626,7 @@ fun ViewTree.applyFont(n: int): void {
     this.fontFamily[n] = family
     this.texts.maxLines[n] = maxLines
     val families = this.theme.families
-    val name = if (family >= 0 && family < families.size) families[family] else families[0]
+    val name = families.getOrNull(family) ?? families[0]
     val face = this.texts.font.face(name, size, weight)
     this.texts.face[n] = face
     val lh = this.layoutProp(s, P_LINE_HEIGHT, 0.0)
@@ -862,7 +863,7 @@ fun ViewTree.rebreak(n: int, before: f64): void {
 fun ViewTree.takeChanges(var into: array<int>): void {
     this.changesTaken = true
     into.clear()
-    for (v in this.changes) into.append(v)
+    into.appendAll(this.changes)
     this.changes.clear()
     return
 }

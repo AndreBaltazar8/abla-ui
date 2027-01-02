@@ -1,3 +1,4 @@
+import "abla/array"
 import "abla/compiler/parser"
 import "abla/bytes"
 import "abla/integer"
@@ -38,10 +39,7 @@ class TagLanguage(
 )
 
 /** Is `name` a state or viewport prefix in `lang` (`pressed`, `max760`)? */
-compile fun tagIsState(lang: TagLanguage, name: string): bool {
-    for (s in lang.states) if (s == name) return true
-    tagIsViewport(name)
-}
+compile fun tagIsState(lang: TagLanguage, name: string): bool = lang.states.contains(name) || tagIsViewport(name)
 
 /** `max760` / `min1500`: a viewport condition. */
 compile fun tagIsViewport(name: string): bool {
@@ -164,7 +162,7 @@ compile fun tagAttributes(lang: TagLanguage, cursor: ParserCursor, var a: TagAtt
             a.texts.append(text)
             a.values.append(syntaxString(text))
         } else if (parserRawConsume(cursor, "{")) {
-            val action = name.size > 2 && name.slice(0, 2) == "on"
+            val action = name.size > 2 && name.startsWith("on")
             val value = if (action) tagAction(lang, cursor, name) else parserParseAblaExpression(cursor)
             parserRawSkipWhitespace(cursor)
             parserRawExpect(cursor, "}")
